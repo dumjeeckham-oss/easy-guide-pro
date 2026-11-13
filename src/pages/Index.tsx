@@ -647,7 +647,7 @@ const Index = () => {
             asChild
             className="h-auto py-6 px-12 text-xl font-bold bg-accent hover:bg-accent/90 text-accent-foreground"
           >
-            <a href="https://bcmedcoop.limefriends.com/bbs/write.php?bo_table=join_coop&join_md=coop" target="_blank" rel="noopener noreferrer">
+            <a href="https://www.bcmedcoop.org/member/" target="_blank" rel="noopener noreferrer">
               🤝 조합원 가입하기
             </a>
           </Button>
