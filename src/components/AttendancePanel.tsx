@@ -6,8 +6,7 @@ import { acceptAttendanceInvitation, getAttendanceMe, getAttendanceMonth, startA
 import { loadFirebaseAuth, type FirebaseAttendanceAuth } from "@/lib/firebaseCdnAuth";
 import { attendanceError, createAttendanceAccount, isAttendanceEnabled, resolveAttendanceSession, type AttendanceMe, type AttendanceUser } from "@/lib/attendanceAuthFlow";
 
-type RecordRow = { record_id: string; service_date_kst: string; started_at_utc: string; ended_at_utc: string | null; break_minutes: number; actualMinutes?: number; generalMinutes?: number; premiumActualMinutes?: number; premiumMinutes?: number; extensionMinutes?: number; overEightHours?: boolean };
-type MonthlyTotals = { actualMinutes: number; generalMinutes: number; premiumActualMinutes: number; premiumMinutes: number; extensionMinutes: number; monthlyLimitMinutes: number; remainingMinutes: number; overMonthlyLimit: boolean };
+type RecordRow = { record_id: string; service_date_kst: string; started_at_utc: string; ended_at_utc: string | null; break_minutes: number };
 type SessionStatus = "checking" | "verification-required" | "invitation-required" | "enabled";
 const monthNow = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit" }).format(new Date()).slice(0, 7);
 const formatTime = (value: string | null) => value ? new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit" }).format(new Date(value)) : "-";
@@ -32,7 +31,6 @@ export function AttendancePanel() {
   const [me, setMe] = useState<AttendanceMe | null>(null);
   const [status, setStatus] = useState<SessionStatus>("checking");
   const [rows, setRows] = useState<RecordRow[]>([]);
-  const [totals, setTotals] = useState<MonthlyTotals>({ actualMinutes: 0, generalMinutes: 0, premiumActualMinutes: 0, premiumMinutes: 0, extensionMinutes: 0, monthlyLimitMinutes: 2400, remainingMinutes: 2400, overMonthlyLimit: false });
   const [month, setMonth] = useState(monthNow);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -146,7 +144,7 @@ export function AttendancePanel() {
     let cancelled = false;
     if (!enabled || !userUid) { setRows([]); return; }
     getAttendanceMonth(month).then((result: { records: RecordRow[] }) => {
-      if (!cancelled && sessionUid.current === userUid) { setRows(result.records || []); setTotals(result.totals || totals); }
+      if (!cancelled && sessionUid.current === userUid) setRows(result.records || []);
     }).catch((error) => {
       if (!cancelled && sessionUid.current === userUid) { setRows([]); tell(attendanceError(error), true); }
     });
@@ -226,7 +224,7 @@ export function AttendancePanel() {
 
   if (!user) return (
     <Card className={cardClass} aria-label="근무기록 로그인">
-      <h2 className="text-2xl font-extrabold">{invitationToken ? "근무등록 초대" : "근무기록 로그인"}</h2>
+      <h2 className="text-2xl font-extrabold">장애인 지역사회 자립지원 사업</h2>
       <details className="mt-4 rounded-lg border-2 border-primary/20 bg-background p-4" open>
         <summary className="cursor-pointer text-lg font-extrabold text-primary">처음 이용하시나요? 이용 방법</summary>
         <ol className="mt-3 list-decimal space-y-2 pl-5 text-base leading-relaxed">
@@ -273,7 +271,7 @@ export function AttendancePanel() {
   );
 
   const current = me?.current;
-  const total = totals.actualMinutes || rows.reduce((sum, row) => sum + minutesOf(row), 0);
+  const total = rows.reduce((sum, row) => sum + minutesOf(row), 0);
   const recordAction = (action: () => Promise<unknown>, success: string) => void runAction(async () => {
     const account = bundle.auth.currentUser;
     if (!account) throw new Error("로그인이 필요합니다.");
@@ -288,7 +286,7 @@ export function AttendancePanel() {
     catch (error) { setMe(null); setStatus("checking"); throw error; }
   });
   return (
-    <Card id="attendance-management" className="mx-auto max-w-5xl border-2 border-primary/30 p-5 md:p-7" aria-label="장애인 지역사회 자립지원">
+    <Card className="mx-auto max-w-5xl border-2 border-primary/30 p-5 md:p-7" aria-label="나의 근무기록">
       <details className="mb-5 rounded-lg border-2 border-primary/20 bg-primary/5 p-4" open>
         <summary className="cursor-pointer text-lg font-extrabold text-primary">출퇴근 이용 방법</summary>
         <ol className="mt-3 list-decimal space-y-2 pl-5 text-base leading-relaxed">
@@ -298,19 +296,19 @@ export function AttendancePanel() {
         </ol>
       </details>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div><p className="text-sm font-bold text-primary">장애인 지역사회 자립지원</p><h2 className="text-2xl font-extrabold">나의 근무기록 · 서비스 근무 현황</h2></div>
+        <div><p className="text-sm font-bold text-primary">나의 근무기록</p><h2 className="text-2xl font-extrabold">서비스 근무 현황</h2></div>
         <div className="flex gap-2"><Button variant="outline" onClick={checkStatus} disabled={busy}><RefreshCw className="mr-2 h-4 w-4"/>새로고침</Button><Button variant="ghost" onClick={logout} disabled={busy}>로그아웃</Button></div>
       </div>
       <div className="mt-5 grid gap-3 sm:grid-cols-2">
         <div className="rounded-lg bg-muted p-4"><p className="text-sm font-bold text-muted-foreground">현재 상태</p><p className="mt-1 text-xl font-extrabold">{current ? "서비스 진행 중" : "대기 중"}</p>{current && <p className="mt-1">시작 {formatTime(current.started_at_utc)}</p>}</div>
-        <div className="rounded-lg bg-muted p-4"><p className="text-sm font-bold text-muted-foreground">선택 월 실제 누적</p><p className="mt-1 text-xl font-extrabold">{formatMinutes(total)}</p><p className="mt-1 text-sm">가산 포함 {formatMinutes(totals.premiumMinutes)} · 잔여 {formatMinutes(totals.remainingMinutes)}</p>{totals.overMonthlyLimit && <p className="mt-1 font-bold text-destructive">월 배정 한도 40시간을 초과했습니다. 기록은 보존됩니다.</p>}</div>
+        <div className="rounded-lg bg-muted p-4"><p className="text-sm font-bold text-muted-foreground">선택 월 확정 누적</p><p className="mt-1 text-xl font-extrabold">{formatMinutes(total)}</p></div>
       </div>
       <div className="mt-5 grid grid-cols-2 gap-3">
         <Button size="lg" className="h-16 text-lg font-extrabold" disabled={busy || !!current} onClick={() => recordAction(startAttendance, "서비스 시작이 저장되었습니다.")}><LogIn className="mr-2"/>서비스 시작</Button>
         <Button size="lg" variant="destructive" className="h-16 text-lg font-extrabold" disabled={busy || !current} onClick={() => current && recordAction(() => endAttendance(current.record_id), "서비스 종료가 저장되었습니다.")}><LogOut className="mr-2"/>서비스 종료</Button>
       </div>
       <div className="mt-5 flex items-center gap-3"><Clock3 className="h-5 w-5"/><label className="font-bold" htmlFor="attendance-month">조회 월</label><input id="attendance-month" type="month" value={month} onChange={e => setMonth(e.target.value)} className="rounded-md border p-2" disabled={busy}/></div>
-      <div className="mt-4 overflow-x-auto"><table className="w-full min-w-[900px] text-left text-sm"><thead><tr className="border-b"><th className="p-2">날짜</th><th className="p-2">요일</th><th className="p-2">시작</th><th className="p-2">종료</th><th className="p-2">실제</th><th className="p-2">일반</th><th className="p-2">가산</th><th className="p-2">연장</th></tr></thead><tbody>{rows.map(row => <tr key={row.record_id} className="border-b"><td className="p-2">{row.service_date_kst}</td><td className="p-2">{new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", weekday: "short" }).format(new Date(`${row.service_date_kst}T12:00:00+09:00`))}</td><td className="p-2">{formatTime(row.started_at_utc)}</td><td className="p-2">{formatTime(row.ended_at_utc)}</td><td className="p-2 font-bold">{row.ended_at_utc ? formatMinutes(row.actualMinutes ?? minutesOf(row)) : "진행 중"}</td><td className="p-2">{formatMinutes(row.generalMinutes ?? 0)}</td><td className="p-2">{formatMinutes(row.premiumActualMinutes ?? 0)}</td><td className="p-2">{formatMinutes(row.extensionMinutes ?? 0)}{row.overEightHours && <span className="ml-1 text-destructive">⚠</span>}</td></tr>)}{rows.length === 0 && <tr><td colSpan={8} className="p-5 text-center text-muted-foreground">기록이 없습니다.</td></tr>}</tbody></table></div>
+      <div className="mt-4 overflow-x-auto"><table className="w-full min-w-[620px] text-left text-sm"><thead><tr className="border-b"><th className="p-2">날짜</th><th className="p-2">시작</th><th className="p-2">종료</th><th className="p-2">휴게</th><th className="p-2">근무시간</th></tr></thead><tbody>{rows.map(row => <tr key={row.record_id} className="border-b"><td className="p-2">{row.service_date_kst}</td><td className="p-2">{formatTime(row.started_at_utc)}</td><td className="p-2">{formatTime(row.ended_at_utc)}</td><td className="p-2">{row.break_minutes}분</td><td className="p-2 font-bold">{row.ended_at_utc ? formatMinutes(minutesOf(row)) : "진행 중"}</td></tr>)}{rows.length === 0 && <tr><td colSpan={5} className="p-5 text-center text-muted-foreground">기록이 없습니다.</td></tr>}</tbody></table></div>
       {notice}
     </Card>
   );
