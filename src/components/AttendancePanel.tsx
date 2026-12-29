@@ -224,7 +224,7 @@ export function AttendancePanel() {
 
   if (!user) return (
     <Card className={cardClass} aria-label="근무기록 로그인">
-      <h2 className="text-2xl font-extrabold">{invitationToken ? "근무등록 초대" : "근무기록 로그인"}</h2>
+      <h2 className="text-2xl font-extrabold">장애인 지역사회 자립지원 사업</h2>
       <details className="mt-4 rounded-lg border-2 border-primary/20 bg-background p-4" open>
         <summary className="cursor-pointer text-lg font-extrabold text-primary">처음 이용하시나요? 이용 방법</summary>
         <ol className="mt-3 list-decimal space-y-2 pl-5 text-base leading-relaxed">
