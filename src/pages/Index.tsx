@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/accordion";
 import { FloatingNav } from "@/components/FloatingNav";
 import { CmsImage, CmsRichText, CmsText } from "@/components/CmsText";
+import { AttendancePanel } from "@/components/AttendancePanel";
 
 import welfareStatusImg from "@/assets/welfare-status.png";
 import scheduleImg from "@/assets/schedule.png";
@@ -647,7 +648,7 @@ const Index = () => {
             asChild
             className="h-auto py-6 px-12 text-xl font-bold bg-accent hover:bg-accent/90 text-accent-foreground"
           >
-            <a href="https://www.bcmedcoop.org/member/" target="_blank" rel="noopener noreferrer">
+            <a href="https://bcmedcoop.limefriends.com/bbs/write.php?bo_table=join_coop&join_md=coop" target="_blank" rel="noopener noreferrer">
               🤝 조합원 가입하기
             </a>
           </Button>
@@ -686,6 +687,10 @@ const Index = () => {
             </Button>
           </div>
         </div>
+      </section>
+
+      <section className="py-8 px-6 md:px-12 bg-background">
+        <AttendancePanel />
       </section>
 
       {/* Footer */}

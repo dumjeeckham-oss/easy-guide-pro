@@ -1,0 +1,14 @@
+name = "dongbaek-attendance-api-test"
+main = "src/index.ts"
+compatibility_date = "2026-12-24"
+
+[vars]
+FIREBASE_PROJECT_ID = "dong100-51735"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "dongbaek-attendance-test"
+database_id = "REPLACE_WITH_TEST_D1_DATABASE_ID"
+
+# Add the Firebase service credentials only as Worker secrets when the
+# production integration is designed. Never commit private keys here.

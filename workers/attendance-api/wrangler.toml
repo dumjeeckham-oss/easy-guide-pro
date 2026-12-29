@@ -1,0 +1,13 @@
+name = "dongbaek-attendance-api-local"
+main = "src/index.ts"
+compatibility_date = "2026-12-24"
+
+[vars]
+FIREBASE_PROJECT_ID = "demo-dongbaek-attendance"
+FIREBASE_JWKS_URL = "http://127.0.0.1:8790/jwks.json"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "dongbaek-attendance-local"
+database_id = "local-dongbaek-attendance"
+migrations_dir = "migrations"

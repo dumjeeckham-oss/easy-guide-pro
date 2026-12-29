@@ -1,0 +1,18 @@
+# REVIEW ONLY: do not deploy without explicit production approval.
+# Replace placeholders only after the production account, D1 ID, and Firebase project
+# have been independently verified against the existing operating environment.
+name = "dongbaek-attendance-api-production"
+main = "src/index.ts"
+compatibility_date = "2026-12-24"
+
+[vars]
+FIREBASE_PROJECT_ID = "<VERIFY-OPERATING-FIREBASE-PROJECT-ID>"
+FIRESTORE_DATABASE_ID = "(default)"
+REQUIRE_STAFF_ACCESS = "true"
+ALLOWED_ORIGINS = "https://support.dong100.org,https://admin.dong100.org"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "<VERIFY-DEDICATED-PRODUCTION-D1-NAME>"
+database_id = "<VERIFY-DEDICATED-PRODUCTION-D1-ID>"
+migrations_dir = "migrations"

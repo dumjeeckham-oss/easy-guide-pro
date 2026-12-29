@@ -1,0 +1,13 @@
+name = "dongbaek-attendance-production-api"
+main = "src/index.ts"
+compatibility_date = "2026-12-24"
+
+[vars]
+FIREBASE_PROJECT_ID = "dong100-51735"
+ALLOWED_ORIGINS = "https://support.dong100.org,https://admin.dong100.org"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "dongbaek-attendance-production"
+database_id = "56747c3d-0e41-45ae-bf10-98bc0749af09"
+migrations_dir = "migrations"

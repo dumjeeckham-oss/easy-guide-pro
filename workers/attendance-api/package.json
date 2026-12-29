@@ -1,0 +1,17 @@
+{
+  "name": "dongbaek-attendance-api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "d1:migrate": "wrangler d1 migrations apply dongbaek-attendance-local --local",
+    "dev": "wrangler dev --local"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "typescript": "^5.8.3",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
+  }
+}

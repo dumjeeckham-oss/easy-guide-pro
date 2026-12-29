@@ -1,0 +1,13 @@
+name = "dongbaek-attendance-staging-api"
+main = "src/index.ts"
+compatibility_date = "2026-12-24"
+
+[vars]
+FIREBASE_PROJECT_ID = "dongbaek-attendance-test"
+ALLOWED_ORIGINS = "https://dongbaek-attendance-support-staging.pages.dev,https://dongbaek-attendance-admin-staging.pages.dev"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "dongbaek-attendance-staging"
+database_id = "4184edbd-5442-49b1-8457-523110e80600"
+migrations_dir = "migrations"
